@@ -191,7 +191,10 @@ async fn run(args: Args) -> Result<()> {
         DOCKER_TIMEOUT_SECS,
         bollard::API_DEFAULT_VERSION,
     )
-    .context("Failed to connect to Docker socket")?;
+    .context("Failed to connect to Docker socket")?
+    .negotiate_version()
+    .await
+    .context("Failed to negotiate Docker API version")?;
 
     // Verify connection
     let version = docker

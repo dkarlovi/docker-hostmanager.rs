@@ -146,10 +146,11 @@ mod unix {
         .unwrap()
         .unwrap();
 
+        let stderr = String::from_utf8_lossy(&output.stderr);
         assert!(
-            !output.status.success(),
-            "sync --once must report failure when no hosts file was written; stdout: {}",
-            String::from_utf8_lossy(&output.stdout)
+            !output.status.success()
+                && stderr.contains("Initial synchronization failed to write the hosts file"),
+            "sync --once must report the hosts file write failure; stderr: {stderr}"
         );
     }
 
@@ -165,7 +166,7 @@ mod unix {
 
         tokio::time::timeout(Duration::from_secs(5), async {
             while let Some(request) = requests.recv().await {
-                if request.starts_with("/containers/json") {
+                if request.split('?').next() == Some("/v1.41/containers/json") {
                     return;
                 }
             }
